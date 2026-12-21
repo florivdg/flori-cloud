@@ -29,6 +29,12 @@ export default defineConfig({
     // Lists every page with its counterpart in the other language.
     sitemap({
       i18n: { defaultLocale: 'en', locales: { en: 'en', de: 'de' } },
+      serialize(item) {
+        const links = item.links ?? []
+        const fallback = links.find(({ lang }) => lang === 'en')
+        if (!fallback) return item
+        return { ...item, links: [...links, { lang: 'x-default', url: fallback.url }] }
+      },
     }),
   ],
   fonts: [

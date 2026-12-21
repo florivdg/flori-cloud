@@ -1,0 +1,44 @@
+---
+import { getImage } from 'astro:assets'
+import florian from '../assets/florian.jpg'
+import { PROJECTS } from '../data/projects'
+import { PROVIDER } from '../data/provider'
+import { PROFILES } from '../data/socials'
+import { LOCALES, UI, toLocale } from '../i18n/ui'
+
+const locale = toLocale(Astro.currentLocale)
+const site = Astro.site!
+const person = { '@id': new URL('#florian', site).href }
+const portrait = await getImage({ src: florian, width: 600, format: 'jpg' })
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      url: site.href,
+      name: site.hostname,
+      inLanguage: LOCALES,
+      author: person,
+    },
+    {
+      '@type': 'Person',
+      ...person,
+      name: PROVIDER.name,
+      url: PROVIDER.url,
+      jobTitle: UI[locale].jobTitle,
+      image: new URL(portrait.src, site).href,
+      sameAs: PROFILES.map(({ href }) => href),
+    },
+    ...PROJECTS.map((project) => ({
+      '@type': project.schemaType,
+      name: project.name,
+      url: project.url,
+      description: project.description[locale],
+      creator: person,
+    })),
+  ],
+}
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />

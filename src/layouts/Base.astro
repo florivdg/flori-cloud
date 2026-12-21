@@ -1,12 +1,13 @@
 ---
 import { Font } from 'astro:assets'
+import { getAbsoluteLocaleUrl } from 'astro:i18n'
 import { ClientRouter } from 'astro:transitions'
+import HomeSchema from '../components/HomeSchema.astro'
 import { PROVIDER } from '../data/provider'
-import { LOCALES, UI, pageHref, toLocale, type Page } from '../i18n/ui'
+import { DEFAULT_LOCALE, LOCALES, PAGES, UI, pageHref, toLocale, type Page } from '../i18n/ui'
 
 interface Props {
   page: Page
-  /** Page title; the home page has none and shows the site name alone. */
   title?: string
   description?: string
 }
@@ -14,8 +15,14 @@ interface Props {
 const { page, title, description } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const t = UI[locale]
-const SITE_NAME = 'flori.cloud'
-const absolute = (href: string) => new URL(href, Astro.site).href
+const siteName = Astro.site!.hostname
+const pageUrl = (language: typeof locale) => getAbsoluteLocaleUrl(language, PAGES[page])
+const canonical = pageUrl(locale)
+const pageTitle = title ? `${title} · ${siteName}` : `${PROVIDER.name} — ${t.headline}`
+const pageDescription = description ?? t.siteDescription
+const shareTitle = title ?? t.headline
+const shareImage = new URL(`/og-${locale}.png`, Astro.site).href
+const ogLocales = { en: 'en_US', de: 'de_DE' }
 ---
 
 <!doctype html>
@@ -25,16 +32,43 @@ const absolute = (href: string) => new URL(href, Astro.site).href
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#17313E" />
-    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
-    <meta name="description" content={description ?? t.siteDescription} />
-    <link rel="canonical" href={absolute(pageHref(locale, page))} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
     {
       LOCALES.map((l) => (
-        <link rel="alternate" hreflang={l} href={absolute(pageHref(l, page))} />
+        <link rel="alternate" hreflang={l} href={pageUrl(l)} />
       ))
     }
+    <link rel="alternate" hreflang="x-default" href={pageUrl(DEFAULT_LOCALE)} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    {
+      LOCALES.filter((l) => l !== locale).map((l) => (
+        <meta property="og:locale:alternate" content={ogLocales[l]} />
+      ))
+    }
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={t.shareImageAlt} />
+    {page === 'home' && <HomeSchema />}
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-body" preload />

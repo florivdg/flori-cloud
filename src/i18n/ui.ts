@@ -30,7 +30,10 @@ export const toLocale = (current: string | undefined): Locale =>
 export const UI = {
   en: {
     siteDescription:
-      'Side projects by Florian van der Galiën: a video course, an invoicing app and a pinboard for daycare centers.',
+      'I’m Florian van der Galiën, a software developer in Bayreuth. My side projects include an invoicing app, a daycare pinboard and a video course on AI agents.',
+    shareImageAlt:
+      'Florian van der Galiën at his desk beside “Things I build after hours.” and stickers for Beyond The Vibe, kontura and Kibo.',
+    jobTitle: 'Software developer',
     kicker: 'Projects by Florian van der Galiën',
     headline: 'Things I build after hours.',
     skipToContent: 'Skip to content',
@@ -52,7 +55,10 @@ export const UI = {
   },
   de: {
     siteDescription:
-      'Nebenprojekte von Florian van der Galiën: ein Videokurs, eine Rechnungs-App und eine Pinnwand für Kitas.',
+      'Ich bin Florian van der Galiën, Softwareentwickler aus Bayreuth. Hier zeige ich meine Rechnungs-App, eine Kita-Pinnwand und einen Videokurs über KI-Agenten.',
+    shareImageAlt:
+      'Florian van der Galiën am Schreibtisch neben „Was ich nach Feierabend baue.“ und den Stickern von Beyond The Vibe, kontura und Kibo.',
+    jobTitle: 'Softwareentwickler',
     kicker: 'Projekte von Florian van der Galiën',
     headline: 'Was ich nach Feierabend baue.',
     skipToContent: 'Zum Inhalt springen',

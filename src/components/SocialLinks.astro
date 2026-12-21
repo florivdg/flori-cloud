@@ -1,25 +1,14 @@
 ---
-// Local SVGs from Simple Icons (https://simpleicons.org).
-import Threads from '../assets/socials/threads.svg'
-import Bluesky from '../assets/socials/bluesky.svg'
-import Instagram from '../assets/socials/instagram.svg'
-import YouTube from '../assets/socials/youtube.svg'
+import { PROFILES } from '../data/socials'
 
 interface Props {
   label: string
 }
-
-const profiles = [
-  { name: 'Threads', icon: Threads, href: 'https://www.threads.com/@beyondthevibe.dev' },
-  { name: 'Bluesky', icon: Bluesky, href: 'https://bsky.app/profile/flori.dev' },
-  { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/beyondthevibe.dev/' },
-  { name: 'YouTube', icon: YouTube, href: 'https://www.youtube.com/@beyondthevibedotdev' },
-]
 ---
 
 <nav aria-label={Astro.props.label}>
   {
-    profiles.map(({ name, icon: Icon, href }) => (
+    PROFILES.map(({ name, icon: Icon, href }) => (
       <a href={href} aria-label={name} title={name} target="_blank" rel="me noopener">
         <Icon width={24} height={24} aria-hidden="true" />
       </a>

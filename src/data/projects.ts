@@ -11,6 +11,7 @@ export type Tone = 'lavender' | 'slate' | 'taupe' | 'peach'
 
 interface ProjectInfo {
   id: string
+  schemaType: 'Course' | 'SoftwareApplication'
   name: string
   url: string
   tone: Tone
@@ -34,6 +35,7 @@ export type Project = ProjectInfo & (
 export const PROJECTS: Project[] = [
   {
     id: 'beyond-the-vibe',
+    schemaType: 'Course',
     name: 'Beyond The Vibe',
     url: 'https://beyondthevibe.dev',
     tone: 'lavender',
@@ -51,6 +53,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'kontura',
+    schemaType: 'SoftwareApplication',
     name: 'kontura',
     url: 'https://getkontura.app',
     tone: 'slate',
@@ -67,6 +70,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'kibo',
+    schemaType: 'SoftwareApplication',
     name: 'Kibo',
     url: 'https://www.mein-kibo.de',
     tone: 'taupe',
