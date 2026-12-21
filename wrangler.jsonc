@@ -3,5 +3,8 @@
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // Cloudflare deploys branches with `wrangler preview`, which needs this
+  // block. Assets and the date above apply to previews as well.
+  "previews": {}
 }
