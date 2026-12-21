@@ -84,7 +84,7 @@ const description = detail.description[locale]
   <a class="back" href={pageHref(locale, 'home')} data-roll="1" data-back>← {t.allProjects}</a>
 
   <div class="bento" style={`--accent: ${ACCENT[project.tone]}`}>
-    <div class="tile art project-card" style={`view-transition-name: project-${project.id}`}>
+    <div class="tile art" data-morph="card" data-project={project.id}>
       {
         'poster' in project ? (
           <ProjectPoster poster={project.poster} />
@@ -110,12 +110,12 @@ const description = detail.description[locale]
         <div class="name">
           {
             typeof Logo === 'function' ? (
-              <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" />
+              <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" data-morph="logo" data-project={project.id} />
             ) : (
-              <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" />
+              <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" data-morph="logo" data-project={project.id} />
             )
           }
-          <h1>{project.name}</h1>
+          <h1 data-morph="name" data-project={project.id}>{project.name}</h1>
         </div>
         <p class="kind" data-roll="2">{project.kind[locale]}</p>
         <div class="text" data-roll="2">

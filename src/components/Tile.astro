@@ -19,9 +19,9 @@ interface Props {
   size: 'tall' | 'wide' | 'side'
   /** The root element; `article` for a project. */
   as?: 'article' | 'aside'
-  /** Shared with the artwork on the project's own page, so the tile grows
-   * into it when the page changes; see `.project-card` in Base.astro. */
-  transitionName?: string
+  /** The project this tile belongs to. It grows into the artwork on the
+   * project's own page when the page changes; see `data-morph` in Base.astro. */
+  projectId?: string
 }
 
 const {
@@ -33,7 +33,7 @@ const {
   eager = false,
   size,
   as: Root = 'article',
-  transitionName,
+  projectId,
 } = Astro.props
 
 /** Keep the tall crop within the course frame's native 1125px height.
@@ -62,8 +62,9 @@ const CROP = {
 ---
 
 <Root
-  class:list={['tile', `tone-${tone}`, `size-${size}`, { 'project-card': transitionName }]}
-  style={transitionName && `view-transition-name: ${transitionName}`}
+  class={`tile tone-${tone} size-${size}`}
+  data-morph={projectId && 'card'}
+  data-project={projectId}
   data-tilt
 >
   {

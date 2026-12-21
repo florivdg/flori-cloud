@@ -32,7 +32,7 @@ const step = size === 'tall' ? 2 : 3
   {...media}
   eager={eager}
   size={size}
-  transitionName={`project-${project.id}`}
+  projectId={project.id}
 >
   <Fragment slot="cover">
     {'poster' in project && <ProjectPoster poster={project.poster} />}
@@ -72,12 +72,12 @@ const step = size === 'tall' ? 2 : 3
       /* An SVG goes inline. Its own name and title are dropped: the heading
          next to it names the project. */
       typeof Logo === 'function' ? (
-        <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" />
+        <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" data-morph="logo" data-project={project.id} />
       ) : (
-        <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" />
+        <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" data-morph="logo" data-project={project.id} />
       )
     }
-    <h2>{project.name}</h2>
+    <h2 data-morph="name" data-project={project.id}>{project.name}</h2>
     <button type="button" data-disclosure aria-label={project.name} aria-expanded="false"></button>
   </div>
 </Tile>
@@ -102,13 +102,16 @@ const step = size === 'tall' ? 2 : 3
     height: 2.75rem;
     object-fit: contain;
   }
+  /* As wide as its text and with the line height of the heading on the
+     project's page: the two have the same shape, so one can turn into the
+     other without its letters drifting apart. */
   h2 {
-    flex: 1;
     min-width: 0;
     margin: 0;
     font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.05;
     letter-spacing: -0.03em;
   }
   [data-disclosure] {
