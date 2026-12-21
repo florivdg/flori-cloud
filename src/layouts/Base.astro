@@ -4,24 +4,31 @@ import { getAbsoluteLocaleUrl } from 'astro:i18n'
 import { ClientRouter } from 'astro:transitions'
 import HomeSchema from '../components/HomeSchema.astro'
 import { PROVIDER } from '../data/provider'
-import { DEFAULT_LOCALE, LOCALES, PAGES, UI, pageHref, toLocale, type Page } from '../i18n/ui'
+import { DEFAULT_LOCALE, LOCALES, UI, pageHref, pagePath, toLocale, type PageRef } from '../i18n/ui'
 
 interface Props {
-  page: Page
+  page: PageRef
   title?: string
   description?: string
+  /** The page's own 1200×630 picture for link previews. */
+  share?: { src: string; type: string; alt: string }
 }
 
-const { page, title, description } = Astro.props
+const { page, title, description, share } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const t = UI[locale]
 const siteName = Astro.site!.hostname
-const pageUrl = (language: typeof locale) => getAbsoluteLocaleUrl(language, PAGES[page])
+const pageUrl = (language: typeof locale) => getAbsoluteLocaleUrl(language, pagePath(page))
 const canonical = pageUrl(locale)
 const pageTitle = title ? `${title} · ${siteName}` : `${PROVIDER.name} — ${t.headline}`
 const pageDescription = description ?? t.siteDescription
 const shareTitle = title ?? t.headline
-const shareImage = new URL(`/og-${locale}.png`, Astro.site).href
+const { src, type, alt: shareImageAlt } = share ?? {
+  src: `/og-${locale}.png`,
+  type: 'image/png',
+  alt: t.shareImageAlt,
+}
+const shareImage = new URL(src, Astro.site).href
 const ogLocales = { en: 'en_US', de: 'de_DE' }
 ---
 
@@ -55,16 +62,17 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
       ))
     }
     <meta property="og:image" content={shareImage} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content={type} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={t.shareImageAlt} />
+    <meta property="og:image:alt" content={shareImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={shareTitle} />
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={shareImage} />
-    <meta name="twitter:image:alt" content={t.shareImageAlt} />
+    <meta name="twitter:image:alt" content={shareImageAlt} />
     {page === 'home' && <HomeSchema />}
+    <slot name="head" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
@@ -168,12 +176,79 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
   a {
     color: inherit;
   }
+  /* An underline, or a thicker one, rather than fading the text: that would
+     cost it the contrast it needs. Over the components' own styles, which
+     take the underline off at rest. */
   a:hover {
-    opacity: 0.7;
+    text-decoration-line: underline !important;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
   :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+  }
+
+  /* A project's tile on the home page grows into the artwork on its own page,
+     and its logo and name travel to the heading there. The script below names
+     these three parts, `data-morph`, for that one navigation.
+     The two sides differ in shape, so by default the browser would scale each
+     picture its own way and show everything twice. How to keep them together:
+     https://jakearchibald.com/2024/view-transitions-handling-aspect-ratio-changes/ */
+  [data-morph='card'] {
+    view-transition-class: morph morph-card;
+  }
+  [data-morph='card']:has(.poster) {
+    view-transition-class: morph morph-card morph-poster;
+  }
+  [data-morph='card']:has(.poster.kibo) {
+    view-transition-class: morph morph-card morph-poster morph-kibo;
+  }
+  [data-morph='logo'],
+  [data-morph='name'] {
+    view-transition-class: morph morph-text;
+  }
+  ::view-transition-group(.morph) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  /* A photo fills the moving box, which clips it to a tile's corners. */
+  ::view-transition-group(.morph-card) {
+    overflow: clip;
+    border-radius: var(--radius-tile);
+  }
+  ::view-transition-old(.morph-card),
+  ::view-transition-new(.morph-card) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  /* A poster's lettering spans the width on both sides. Scaled by the width
+     alone, the two stay on top of each other all the way. The box is the
+     paper below the shorter one. */
+  ::view-transition-old(.morph-poster),
+  ::view-transition-new(.morph-poster) {
+    height: auto;
+  }
+  ::view-transition-group(.morph-poster) {
+    background: #b7b7d4;
+  }
+  ::view-transition-group(.morph-kibo) {
+    background: #ddc6ae;
+  }
+  /* One line of text: scaled by its height, whatever the width. */
+  ::view-transition-old(.morph-text),
+  ::view-transition-new(.morph-text) {
+    width: auto;
+    height: 100%;
+    animation-duration: 0.1s;
+  }
+  /* The colours change close to the tile's bar, the only place the light one
+     is made for: early on the way out, late on the way back. */
+  [data-astro-transition='back']::view-transition-old(.morph-text),
+  [data-astro-transition='back']::view-transition-new(.morph-text) {
+    animation-delay: 0.2s;
   }
 
   /* Switching language. The script below sets `data-locale-switch` for the
@@ -290,6 +365,21 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     })
   }
 
+  /** The project whose tile and page turn into each other in this navigation. */
+  let morphing: string | undefined
+
+  const projectOf = (url: URL) => url.pathname.match(/\/projects\/([^/]+)\/$/)?.[1]
+
+  /** Names the parts of that project in `page`, and only those: other tiles
+   * would float above the growing one. A new name each time, as above. */
+  function nameMorph(page: Document) {
+    for (const el of page.querySelectorAll<HTMLElement>('[data-morph]')) {
+      const { morph, project } = el.dataset
+      el.style.viewTransitionName =
+        project === morphing ? `morph-${navigation}-${morph}` : ''
+    }
+  }
+
   document.addEventListener('astro:before-preparation', (event) => {
     // The language switch links to this same page in the other languages.
     const others = document.querySelectorAll<HTMLAnchorElement>(
@@ -300,9 +390,13 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     // Now, before the browser takes its picture of the old page.
     document.documentElement.toggleAttribute('data-locale-switch', switching)
     if (switching) name(document, 'out')
+    const [from, to] = [projectOf(event.from), projectOf(event.to)]
+    morphing = from && to ? undefined : (from ?? to)
+    nameMorph(document)
   })
 
   document.addEventListener('astro:before-swap', (event) => {
+    nameMorph(event.newDocument)
     if (!switching) return
     scrollY = window.scrollY
     // The swap copies the new page's attributes onto <html>: carry it over.
@@ -441,12 +535,22 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     background: var(--peach);
     color: var(--raven);
   }
-  header[data-compact] .locales {
+  /* High-contrast modes drop the pill's own colours. */
+  @media (forced-colors: active) {
+    .locales a[aria-current] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* With the keyboard in the header the switch comes back, or it could only be
+     reached from the top of the page. */
+  header[data-compact]:not(:has(:focus-visible)) .locales {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
   }
-  header[data-compact] .nav-link {
+  header[data-compact]:not(:has(:focus-visible)) .nav-link {
     translate: calc(var(--switch-width) + var(--nav-gap) + var(--link-padding));
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -456,7 +560,7 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     .locales {
       transition: opacity 0.14s ease 0.1s, visibility 0.14s 0.1s;
     }
-    header[data-compact] .locales {
+    header[data-compact]:not(:has(:focus-visible)) .locales {
       transition-delay: 0s;
     }
   }

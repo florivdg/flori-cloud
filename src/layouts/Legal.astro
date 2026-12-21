@@ -62,6 +62,7 @@ const locale = toLocale(Astro.currentLocale)
     background: var(--peach);
     color: var(--raven);
     line-height: 1.6;
+    overflow-wrap: break-word;
   }
   .kicker {
     margin: 0;
@@ -71,6 +72,8 @@ const locale = toLocale(Astro.currentLocale)
   }
   h1,
   h2 {
+    /* “Datenschutzerklärung” is wider than a phone. */
+    hyphens: auto;
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.03em;

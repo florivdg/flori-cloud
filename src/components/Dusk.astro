@@ -2,34 +2,35 @@
 /** The glow fills the card. The stars fill the space between its two lines
  * of text, even when the byline wraps. */
 
-/** Left and top in percent, size in pixels, twinkle period in seconds. */
+/** Left and top in percent, size in pixels, seconds before the star twinkles.
+ * Each twinkles once and is done 5 seconds after the page opens: motion that
+ * goes on for longer would need a pause button (WCAG 2.2.2). */
 const STARS: [number, number, number, number][] = [
-  [32, 8, 3, 5.4],
-  [18, 25, 4, 6.8],
-  [30, 79, 3, 4.4],
-  [41, 46, 3, 7.1],
-  [51, 10, 4, 5.6],
-  [58, 69, 3, 6.2],
-  [67, 24, 3, 4.8],
-  [79, 47, 4, 7.4],
-  [89, 15, 3, 5.9],
-  [98, 70, 3, 4.6],
-  [75, 86, 3, 6.5],
-  [3, 54, 3, 5.2],
+  [32, 8, 3, 0.4],
+  [18, 25, 4, 1.6],
+  [30, 79, 3, 0],
+  [41, 46, 3, 1],
+  [51, 10, 4, 0.2],
+  [58, 69, 3, 1.3],
+  [67, 24, 3, 0.7],
+  [79, 47, 4, 1.5],
+  [89, 15, 3, 0.5],
+  [98, 70, 3, 0.1],
+  [75, 86, 3, 1.2],
+  [3, 54, 3, 0.9],
 ]
 ---
 
 <div class="glow" aria-hidden="true"></div>
 <div class="dusk" aria-hidden="true">
   {
-    STARS.map(([left, top, size, period], i) => (
+    STARS.map(([left, top, size, delay]) => (
       <i
         style={{
           left: `${left}%`,
           top: `${top}%`,
           '--size': `${size}px`,
-          '--period': `${period}s`,
-          '--delay': `${-((i * 1.7) % period).toFixed(1)}s`,
+          '--delay': `${delay}s`,
         }}
       />
     ))
@@ -43,7 +44,7 @@ const STARS: [number, number, number, number][] = [
     container-type: size;
     pointer-events: none;
   }
-  /* The glow. Only its opacity changes, which the compositor handles. */
+  /* The glow comes up once. Only its opacity changes, which the compositor handles. */
   .glow {
     position: absolute;
     inset: 0;
@@ -63,35 +64,32 @@ const STARS: [number, number, number, number][] = [
     background: var(--slate);
     opacity: 0.45;
   }
-  /* Keep the narrow strip between the text sparse on stacked cards. */
+  /* Keep the narrow strip between the text sparse on stacked cards. Not with
+     `display`: a relayout of the card would start the animations over. */
   @container (max-height: 6rem) {
     i:nth-child(odd) {
-      display: none;
+      visibility: hidden;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
     .glow {
-      animation: glow 12s ease-in-out infinite alternate;
+      animation: glow 5s ease-out;
     }
     i {
-      animation: twinkle var(--period) ease-in-out var(--delay) infinite;
+      animation: twinkle calc(5s - var(--delay)) ease-in-out var(--delay);
     }
   }
   @keyframes glow {
     from {
-      opacity: 0.45;
-    }
-    to {
-      opacity: 1;
+      opacity: 0.35;
     }
   }
   @keyframes twinkle {
-    0%,
-    100% {
-      opacity: 0.18;
+    30% {
+      opacity: 0.15;
     }
-    50% {
-      opacity: 0.68;
+    70% {
+      opacity: 0.8;
     }
   }
 </style>

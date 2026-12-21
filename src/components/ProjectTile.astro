@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets'
-import { domainOf, type Project } from '../data/projects'
-import { toLocale } from '../i18n/ui'
+import type { Project } from '../data/projects'
+import { UI, pageHref, projectPage, toLocale } from '../i18n/ui'
 import ProjectPoster from './ProjectPoster.astro'
 import Tile from './Tile.astro'
 
@@ -22,6 +22,7 @@ const media = 'poster' in project
       focus: project.focus,
       video: project.video,
     }
+const href = pageHref(locale, projectPage(project.id))
 /** Place in the language switch's text roll; see Base.astro. */
 const step = size === 'tall' ? 2 : 3
 ---
@@ -31,11 +32,15 @@ const step = size === 'tall' ? 2 : 3
   {...media}
   eager={eager}
   size={size}
+  projectId={project.id}
 >
   <Fragment slot="cover">
     {'poster' in project && <ProjectPoster poster={project.poster} />}
   </Fragment>
   <Fragment slot="sticker">
+    {/* The whole tile opens the project's page. The link in the bar is the
+       one for keyboards and screen readers. */}
+    <a class="whole" href={href} tabindex="-1" aria-hidden="true"></a>
     {
       project.id === 'beyond-the-vibe' && typeof Logo === 'function' && (
         <svg class="sticker" viewBox="-25 -2 540 540" aria-hidden="true" fill="#fff6e8">
@@ -56,19 +61,23 @@ const step = size === 'tall' ? 2 : 3
     >
       {project.description[locale]}
     </p>
-    <a class="link" href={project.url}>{domainOf(project.url)} ↗</a>
+    {/* Three links with the same words: the name tells them apart for screen
+       readers and search engines. */}
+    <a class="link" href={href} data-roll={step}>
+      {UI[locale].projectMore}<span class="visually-hidden">: {project.name}</span> →
+    </a>
   </div>
   <div class="title">
     {
       /* An SVG goes inline. Its own name and title are dropped: the heading
          next to it names the project. */
       typeof Logo === 'function' ? (
-        <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" />
+        <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" data-morph="logo" data-project={project.id} />
       ) : (
-        <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" />
+        <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" data-morph="logo" data-project={project.id} />
       )
     }
-    <h2>{project.name}</h2>
+    <h2 data-morph="name" data-project={project.id}>{project.name}</h2>
     <button type="button" data-disclosure aria-label={project.name} aria-expanded="false"></button>
   </div>
 </Tile>
@@ -93,13 +102,16 @@ const step = size === 'tall' ? 2 : 3
     height: 2.75rem;
     object-fit: contain;
   }
+  /* As wide as its text and with the line height of the heading on the
+     project's page: the two have the same shape, so one can turn into the
+     other without its letters drifting apart. */
   h2 {
-    flex: 1;
     min-width: 0;
     margin: 0;
     font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.05;
     letter-spacing: -0.03em;
   }
   [data-disclosure] {
@@ -126,6 +138,25 @@ const step = size === 'tall' ? 2 : 3
   .description {
     margin: 0.375rem 0 0;
     line-height: 1.5;
+  }
+  .whole {
+    position: absolute;
+    inset: 0;
+  }
+  /* With a pointer the bar is part of the link too. On touch it stays below
+     the bar, whose title opens the details. */
+  @media (hover: hover) {
+    .whole {
+      z-index: 2;
+    }
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .link {
     display: inline-block;

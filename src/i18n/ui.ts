@@ -12,9 +12,19 @@ export type Localized<T = string> = Record<Locale, T>
 export const PAGES = { home: '', imprint: 'imprint', privacy: 'privacy' } as const
 export type Page = keyof typeof PAGES
 
+/** A fixed page by its key, or any other page by its path below the locale
+ * root, such as a project's. */
+export type PageRef = Page | { path: string }
+
+/** `projects/kontura`: where a project's own page lives. */
+export const projectPage = (id: string): PageRef => ({ path: `projects/${id}` })
+
+export const pagePath = (page: PageRef): string =>
+  typeof page === 'string' ? PAGES[page] : page.path
+
 /** `/`, `/imprint/`, `/de/`, `/de/imprint/`: the default locale has no prefix. */
-export const pageHref = (locale: Locale, page: Page): string =>
-  getRelativeLocaleUrl(locale, PAGES[page])
+export const pageHref = (locale: Locale, page: PageRef): string =>
+  getRelativeLocaleUrl(locale, pagePath(page))
 
 /** `getStaticPaths` for a page under `src/pages/[...locale]/`. */
 export function localePaths() {
@@ -52,6 +62,14 @@ export const UI = {
     imprint: 'Imprint',
     privacy: 'Privacy policy',
     legalKicker: 'Legal',
+    projectMore: 'Behind the scenes',
+    allProjects: 'All projects',
+    whatItIs: 'What it is',
+    stack: 'Stack',
+    facts: 'Facts',
+    underTheHood: 'Under the hood',
+    screenshots: 'Screenshots',
+    sourceCode: 'Source code',
   },
   de: {
     siteDescription:
@@ -77,5 +95,13 @@ export const UI = {
     imprint: 'Impressum',
     privacy: 'Datenschutz',
     legalKicker: 'Rechtliches',
+    projectMore: 'Hinter den Kulissen',
+    allProjects: 'Alle Projekte',
+    whatItIs: 'Worum es geht',
+    stack: 'Stack',
+    facts: 'Fakten',
+    underTheHood: 'Unter der Haube',
+    screenshots: 'Screenshots',
+    sourceCode: 'Quellcode',
   },
 } as const satisfies Localized<Record<string, string>>
