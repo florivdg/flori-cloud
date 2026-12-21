@@ -1,6 +1,7 @@
 ---
-import { Image, Picture } from 'astro:assets'
+import { Image, Picture, getImage } from 'astro:assets'
 import ProjectPoster from '../../../components/ProjectPoster.astro'
+import ProjectSchema from '../../../components/ProjectSchema.astro'
 import { DETAILS } from '../../../data/project-details'
 import { PROJECTS, domainOf, type Project, type Tone } from '../../../data/projects'
 import {
@@ -49,13 +50,37 @@ const ACCENT: Record<Tone, string> = {
 const HERO = { width: 1500, height: 765 }
 /** Every screenshot gets the same 16:10 crop, from the top of its page. */
 const SHOT = { width: 1280, height: 800, widths: [480, 800, 1280] }
+
+/** Link previews show the project itself, from one of its screenshots. */
+const shareShot = detail.shots[detail.shareShot]
+const share = await getImage({
+  src: shareShot.image,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  position: 'top',
+  format: 'jpg',
+  quality: 80,
+})
+const description = detail.description[locale]
 ---
 
 <Base
   page={projectPage(project.id)}
   title={`${project.name} — ${project.kind[locale]}`}
-  description={project.description[locale]}
+  description={description}
+  share={{
+    src: share.src,
+    type: 'image/jpeg',
+    alt: `${project.name}: ${shareShot.caption[locale]}`,
+  }}
 >
+  <ProjectSchema
+    slot="head"
+    project={project}
+    description={description}
+    image={new URL(share.src, Astro.site).href}
+  />
   <a class="back" href={pageHref(locale, 'home')} data-roll="1">← {t.allProjects}</a>
 
   <div class="bento" style={`--accent: ${ACCENT[project.tone]}`}>

@@ -10,9 +10,11 @@ interface Props {
   page: PageRef
   title?: string
   description?: string
+  /** The page's own 1200×630 picture for link previews. */
+  share?: { src: string; type: string; alt: string }
 }
 
-const { page, title, description } = Astro.props
+const { page, title, description, share } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const t = UI[locale]
 const siteName = Astro.site!.hostname
@@ -21,7 +23,12 @@ const canonical = pageUrl(locale)
 const pageTitle = title ? `${title} · ${siteName}` : `${PROVIDER.name} — ${t.headline}`
 const pageDescription = description ?? t.siteDescription
 const shareTitle = title ?? t.headline
-const shareImage = new URL(`/og-${locale}.png`, Astro.site).href
+const { src, type, alt: shareImageAlt } = share ?? {
+  src: `/og-${locale}.png`,
+  type: 'image/png',
+  alt: t.shareImageAlt,
+}
+const shareImage = new URL(src, Astro.site).href
 const ogLocales = { en: 'en_US', de: 'de_DE' }
 ---
 
@@ -55,16 +62,17 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
       ))
     }
     <meta property="og:image" content={shareImage} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content={type} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={t.shareImageAlt} />
+    <meta property="og:image:alt" content={shareImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={shareTitle} />
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={shareImage} />
-    <meta name="twitter:image:alt" content={t.shareImageAlt} />
+    <meta name="twitter:image:alt" content={shareImageAlt} />
     {page === 'home' && <HomeSchema />}
+    <slot name="head" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />

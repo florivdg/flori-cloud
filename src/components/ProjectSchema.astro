@@ -1,0 +1,44 @@
+---
+import type { Project } from '../data/projects'
+import { personNode, projectNode } from '../data/schema'
+import { UI, pageHref, projectPage, toLocale } from '../i18n/ui'
+import Schema from './Schema.astro'
+
+interface Props {
+  project: Project
+  description: string
+  /** Absolute URL of the page's share image. */
+  image: string
+}
+
+const { project, description, image } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const site = Astro.site!
+const home = new URL(pageHref(locale, 'home'), site).href
+const url = new URL(pageHref(locale, projectPage(project.id)), site).href
+const entity = projectNode(project, locale, site)
+---
+
+<Schema
+  graph={[
+    {
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: project.name,
+      description,
+      inLanguage: locale,
+      primaryImageOfPage: { '@type': 'ImageObject', url: image },
+      mainEntity: { '@id': entity['@id'] },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: UI[locale].allProjects, item: home },
+        { '@type': 'ListItem', position: 2, name: project.name, item: url },
+      ],
+    },
+    { ...entity, image },
+    personNode(site),
+  ]}
+/>

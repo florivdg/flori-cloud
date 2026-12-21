@@ -61,7 +61,11 @@ const step = size === 'tall' ? 2 : 3
     >
       {project.description[locale]}
     </p>
-    <a class="link" href={href} data-roll={step}>{UI[locale].projectMore} →</a>
+    {/* Three links with the same words: the name tells them apart for screen
+       readers and search engines. */}
+    <a class="link" href={href} data-roll={step}>
+      {UI[locale].projectMore}<span class="visually-hidden">: {project.name}</span> →
+    </a>
   </div>
   <div class="title">
     {
@@ -142,6 +146,14 @@ const step = size === 'tall' ? 2 : 3
     .whole {
       z-index: 2;
     }
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .link {
     display: inline-block;

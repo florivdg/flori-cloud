@@ -17,6 +17,8 @@ export interface Shot {
 }
 
 export interface ProjectDetail {
+  /** For search results: up to about 155 characters. */
+  description: Localized
   /** Two or three sentences for the "What it is" tile. */
   intro: Localized<string[]>
   facts: { label: Localized; value: Localized }[]
@@ -26,6 +28,8 @@ export interface ProjectDetail {
   notes: Localized<string[]>
   /** The first one is shown large. */
   shots: [Shot, Shot, Shot]
+  /** Which of them link previews show, cropped to 1200×630 from the top. */
+  shareShot: 0 | 1 | 2
   /** The public repository, where there is one. */
   repo?: string
 }
@@ -46,6 +50,11 @@ const LABEL = {
 /** Keyed by the project's `id` in `projects.ts`. */
 export const DETAILS: Record<string, ProjectDetail> = {
   'beyond-the-vibe': {
+    description: {
+      en: 'A hands-on video course for founders building with AI: 24 lessons from an empty folder to a live app. With tech stack, facts and screenshots.',
+      de: 'Ein Videokurs für alle, die mit KI gründen: in 24 Lektionen vom leeren Ordner zur fertigen App. Mit Tech-Stack, Fakten und Screenshots.',
+    },
+    shareShot: 0,
     intro: {
       en: [
         'A hands-on video course for founders building with AI. Across 24 lessons a travel log grows from an empty folder into a live app, and every step gets checked before it counts.',
@@ -124,6 +133,11 @@ export const DETAILS: Record<string, ProjectDetail> = {
   },
 
   kontura: {
+    description: {
+      en: 'kontura writes and validates German e-invoices as ZUGFeRD or XRechnung, with drafts prepared by AI assistants. With tech stack, facts and screenshots.',
+      de: 'kontura schreibt und prüft E-Rechnungen als ZUGFeRD oder XRechnung, KI-Assistenten bereiten Entwürfe vor. Mit Tech-Stack, Fakten und Screenshots.',
+    },
+    shareShot: 0,
     intro: {
       en: [
         'kontura writes German e-invoices as ZUGFeRD or XRechnung and validates each one before it goes out. It is made for freelancers and small businesses with customers in Germany.',
@@ -199,6 +213,11 @@ export const DETAILS: Record<string, ProjectDetail> = {
   },
 
   kibo: {
+    description: {
+      en: 'Kibo is an open-source pinboard for daycare centers: lost and found, offers and dates, no account for parents. With tech stack, facts and screenshots.',
+      de: 'Kibo ist eine digitale Pinnwand für Kitas, Open Source und für Eltern ohne Konto: Fundsachen, Angebote, Termine. Mit Tech-Stack und Screenshots.',
+    },
+    shareShot: 1,
     intro: {
       en: [
         'Kibo is a digital pinboard for daycare centers. The management sets up boards and shares them by link or QR code, and parents pin their notes in the browser: lost and found, offers and requests, notices and dates.',

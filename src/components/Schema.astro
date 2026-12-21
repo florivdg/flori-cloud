@@ -1,0 +1,11 @@
+---
+import type { SchemaNode } from '../data/schema'
+
+interface Props {
+  graph: SchemaNode[]
+}
+
+const schema = { '@context': 'https://schema.org', '@graph': Astro.props.graph }
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
