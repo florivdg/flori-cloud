@@ -53,6 +53,9 @@ const kibo = poster.design === 'kibo'
   .poster {
     height: 100%;
     background: #b7b7d4;
+    /* Artwork: a high-contrast mode would take the paper from under the dark
+       lettering and leave it on black. */
+    forced-color-adjust: none;
   }
   .kibo {
     background: #ddc6ae;

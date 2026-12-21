@@ -176,8 +176,13 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
   a {
     color: inherit;
   }
+  /* An underline, or a thicker one, rather than fading the text: that would
+     cost it the contrast it needs. Over the components' own styles, which
+     take the underline off at rest. */
   a:hover {
-    opacity: 0.7;
+    text-decoration-line: underline !important;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
   :focus-visible {
     outline: 2px solid currentColor;
@@ -470,12 +475,22 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     background: var(--peach);
     color: var(--raven);
   }
-  header[data-compact] .locales {
+  /* High-contrast modes drop the pill's own colours. */
+  @media (forced-colors: active) {
+    .locales a[aria-current] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* With the keyboard in the header the switch comes back, or it could only be
+     reached from the top of the page. */
+  header[data-compact]:not(:has(:focus-visible)) .locales {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
   }
-  header[data-compact] .nav-link {
+  header[data-compact]:not(:has(:focus-visible)) .nav-link {
     translate: calc(var(--switch-width) + var(--nav-gap) + var(--link-padding));
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -485,7 +500,7 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     .locales {
       transition: opacity 0.14s ease 0.1s, visibility 0.14s 0.1s;
     }
-    header[data-compact] .locales {
+    header[data-compact]:not(:has(:focus-visible)) .locales {
       transition-delay: 0s;
     }
   }

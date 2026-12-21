@@ -124,8 +124,9 @@ const lastWord = words.pop()
   }
   @media (prefers-reduced-motion: no-preference) {
     .caret {
-      /* Slow and soft: present, not pulling the eye. */
-      animation: blink 2.4s ease-in-out infinite;
+      /* Slow and soft: present, not pulling the eye. Two blinks, then it
+         rests; see the stars in Dusk.astro. */
+      animation: blink 2.4s ease-in-out 2;
     }
   }
   @keyframes blink {
@@ -176,9 +177,6 @@ const lastWord = words.pop()
     font-family: var(--font-display);
     font-weight: 700;
     text-decoration: none;
-  }
-  .letter a:hover {
-    text-decoration: underline;
   }
   @media (max-width: 30rem) {
     .hero {
