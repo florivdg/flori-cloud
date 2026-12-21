@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro'
+import type { SvgComponent } from 'astro/types'
 import type { Localized } from '../i18n/ui'
 import beyondTheVibe from '../assets/projects/beyond-the-vibe.jpg'
 import beyondTheVibeLogo from '../assets/projects/beyond-the-vibe-logo.png'
@@ -16,9 +17,11 @@ export interface Project {
   url: string
   tone: Tone
   image: ImageMetadata
-  /** Which part of the image survives the crop (CSS `object-position`). */
+  /** Which part of the image the crop keeps: `left top`, `right`, …;
+   * the centre if unset. */
   focus?: string
-  logo: ImageMetadata
+  /** An SVG is drawn inline, anything else as an optimized image. */
+  logo: ImageMetadata | SvgComponent
   /** A muted, looping mood clip under `public/`; the image is its poster. */
   video?: string
   kind: Localized
@@ -34,7 +37,6 @@ export const PROJECTS: Project[] = [
     url: 'https://beyondthevibe.dev',
     tone: 'lavender',
     image: beyondTheVibe,
-    focus: '46% center',
     logo: beyondTheVibeLogo,
     kind: { en: 'Video course', de: 'Videokurs' },
     description: {
@@ -52,7 +54,7 @@ export const PROJECTS: Project[] = [
     url: 'https://getkontura.app',
     tone: 'slate',
     image: kontura,
-    focus: 'right center',
+    focus: 'right',
     logo: konturaLogo,
     kind: { en: 'Invoicing app', de: 'Rechnungs-App' },
     description: {

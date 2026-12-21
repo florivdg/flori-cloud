@@ -1,17 +1,20 @@
 ---
 import { Image } from 'astro:assets'
 import { domainOf, type Project } from '../data/projects'
-import type { Locale } from '../i18n/ui'
+import { toLocale } from '../i18n/ui'
 import Tile from './Tile.astro'
 
 interface Props {
   project: Project
-  locale: Locale
   size: 'tall' | 'wide'
   eager?: boolean
 }
 
-const { project, locale, size, eager } = Astro.props
+const { project, size, eager } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const Logo = project.logo
+/** Place in the language switch's text roll; see Base.astro. */
+const step = size === 'tall' ? 2 : 3
 ---
 
 <Tile
@@ -24,12 +27,27 @@ const { project, locale, size, eager } = Astro.props
   size={size}
 >
   <div slot="more">
-    <p class="kind">{project.kind[locale]}</p>
-    <p class="description">{project.description[locale]}</p>
+    <p class="kind" data-roll={step}>
+      {project.kind[locale]}
+    </p>
+    <p
+      class="description"
+      data-roll={step}
+    >
+      {project.description[locale]}
+    </p>
     <a class="link" href={project.url}>{domainOf(project.url)} ↗</a>
   </div>
   <div class="title">
-    <Image src={project.logo} alt="" width={44} height={44} />
+    {
+      /* An SVG goes inline. Its own name and title are dropped: the heading
+         next to it names the project. */
+      typeof Logo === 'function' ? (
+        <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" />
+      ) : (
+        <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" />
+      )
+    }
     <h2>{project.name}</h2>
     <span class="hint" aria-hidden="true">+</span>
   </div>
@@ -41,7 +59,7 @@ const { project, locale, size, eager } = Astro.props
     align-items: center;
     gap: 0.75rem;
   }
-  .title img {
+  .logo {
     flex: none;
     width: 2.75rem;
     height: 2.75rem;

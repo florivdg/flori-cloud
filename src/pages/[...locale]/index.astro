@@ -1,34 +1,42 @@
 ---
-import type { InferGetStaticPropsType } from 'astro'
 import florian from '../../assets/florian.jpg'
+import Dusk from '../../components/Dusk.astro'
 import ProjectTile from '../../components/ProjectTile.astro'
 import Tile from '../../components/Tile.astro'
 import { PROJECTS } from '../../data/projects'
 import { PROVIDER } from '../../data/provider'
-import { UI, localePaths } from '../../i18n/ui'
+import { UI, localePaths, toLocale } from '../../i18n/ui'
 import Base from '../../layouts/Base.astro'
 
 export const getStaticPaths = localePaths
-type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-const { locale } = Astro.props
+const locale = toLocale(Astro.currentLocale)
 const t = UI[locale]
 const [featured, ...others] = PROJECTS
+// The caret stays on the line of the headline's last word.
+const words = t.headline.split(' ')
+const lastWord = words.pop()
 ---
 
-<Base locale={locale} page="home">
+<Base page="home">
   <div class="bento">
     <div class="row">
       <section class="hero">
-        <p>{t.kicker}</p>
-        <h1>{t.headline}</h1>
+        <Dusk />
+        <p data-roll="1">{t.kicker}</p>
+        <h1 data-roll="2">
+          {words.join(' ')}{' '}
+          <span class="last">
+            {lastWord}<span class="caret" aria-hidden="true"></span>
+          </span>
+        </h1>
       </section>
-      <ProjectTile project={featured} locale={locale} size="tall" eager />
+      <ProjectTile project={featured} size="tall" eager />
     </div>
     <div class="row">
       {
         others.map((project) => (
-          <ProjectTile project={project} locale={locale} size="wide" />
+          <ProjectTile project={project} size="wide" />
         ))
       }
       <Tile
@@ -38,7 +46,9 @@ const [featured, ...others] = PROJECTS
         image={florian}
         alt={t.portraitAlt}
       >
-        <p slot="more" class="about-text">{t.aboutText}</p>
+        <p slot="more" class="about-text" data-roll="4">
+          {t.aboutText}
+        </p>
         <a class="about-link" href={PROVIDER.url}>
           {new URL(PROVIDER.url).hostname} ↗
         </a>
@@ -60,6 +70,8 @@ const [featured, ...others] = PROJECTS
     flex-wrap: wrap;
   }
   .hero {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex: 1.35 1 28.75rem;
     flex-direction: column;
@@ -72,18 +84,50 @@ const [featured, ...others] = PROJECTS
     color: var(--raven);
   }
   .hero p {
+    position: relative;
     margin: 0;
     color: var(--slate);
     font-size: 0.875rem;
     font-weight: 600;
   }
   h1 {
+    position: relative;
     margin: 0;
     font-family: var(--font-display);
     font-size: clamp(2.75rem, 6.2vw, 5.5rem);
     font-weight: 700;
     line-height: 0.98;
     letter-spacing: -0.04em;
+  }
+  .last {
+    white-space: nowrap;
+  }
+  /* A text cursor after the headline, as if someone were still typing.
+     Lavender, shaded toward slate so it holds up on peach. */
+  .caret {
+    display: inline-block;
+    width: 0.08em;
+    height: 0.8em;
+    margin-left: 0.06em;
+    vertical-align: -0.02em;
+    border-radius: 0.02em;
+    background: color-mix(in oklab, var(--lavender), var(--slate) 30%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .caret {
+      /* Slow and soft: present, not pulling the eye. */
+      animation: blink 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes blink {
+    0%,
+    40% {
+      opacity: 1;
+    }
+    60%,
+    90% {
+      opacity: 0;
+    }
   }
   .about-text {
     margin: 0.5rem 0 0;

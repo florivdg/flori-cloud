@@ -1,30 +1,37 @@
 ---
 import type { LegalPage } from '../data/legal'
-import { UI, type Locale, type Page } from '../i18n/ui'
+import { UI, toLocale, type Page } from '../i18n/ui'
 import Base from './Base.astro'
 
 interface Props {
-  locale: Locale
   page: Page
   content: LegalPage
 }
 
-const { locale, page, content } = Astro.props
+const { page, content } = Astro.props
+const locale = toLocale(Astro.currentLocale)
 ---
 
 <Base
-  locale={locale}
   page={page}
   title={content.title}
   description={content.description}
 >
   <article>
-    <p class="kicker">{UI[locale].legalKicker}</p>
-    <h1>{content.title}</h1>
-    {content.intro && <p>{content.intro}</p>}
+    <p class="kicker" data-roll="1">
+      {UI[locale].legalKicker}
+    </p>
+    <h1 data-roll="2">{content.title}</h1>
+    {
+      content.intro && (
+        <p data-roll="3">
+          {content.intro}
+        </p>
+      )
+    }
     {
       content.sections.map((section) => (
-        <section>
+        <section data-roll="3">
           <h2>{section.heading}</h2>
           {section.paragraphs.map((lines) => (
             <p>

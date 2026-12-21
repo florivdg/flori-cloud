@@ -1,13 +1,13 @@
 ---
 import type { ImageMetadata } from 'astro'
-import { Image } from 'astro:assets'
+import { Picture } from 'astro:assets'
 import type { Tone } from '../data/projects'
 
 interface Props {
   tone: Tone
   image: ImageMetadata
   alt: string
-  /** CSS `object-position` for the crop. */
+  /** Which part of the image the crop keeps, e.g. `left top`. */
   focus?: string
   /** A looping mood clip; `image` becomes its poster. */
   video?: string
@@ -31,13 +31,32 @@ const {
   as: Root = 'article',
 } = Astro.props
 
-/** How wide the image is drawn, per size. The tile crops it to its own shape,
- * so a landscape image in the tall tile is drawn far wider than the tile. */
-const SIZES = {
-  tall: '(min-width: 60rem) 75rem, 220vw',
-  wide: '(min-width: 60rem) 42rem, 190vw',
-  side: '(min-width: 60rem) 22rem, 100vw',
-}
+/** What to ask Astro for, per size: the tile's own shape at the largest size
+ * it is ever drawn (a tile is widest just before its row wraps), and how wide
+ * it is drawn at each viewport. Astro crops the image to that shape around
+ * `focus` and builds the srcset up to twice that width. A source too small
+ * for a step is left uncropped there, so the CSS keeps the same `focus`. */
+
+/** Tuned for AVIF, which nearly every browser gets: at 50 it is a quarter
+ * smaller than WebP at 70, the setting this replaced. */
+const QUALITY = 50
+const CROP = {
+  tall: {
+    width: 856,
+    height: 1070,
+    sizes: '(min-width: 57rem) 34rem, 100vw',
+  },
+  wide: {
+    width: 776,
+    height: 582,
+    sizes: '(min-width: 68rem) 29rem, (min-width: 52rem) 50vw, 100vw',
+  },
+  side: {
+    width: 1032,
+    height: 1032,
+    sizes: '(min-width: 68rem) 18rem, 100vw',
+  },
+}[size]
 ---
 
 <Root class:list={['tile', `tone-${tone}`, `size-${size}`]} data-tilt>
@@ -55,14 +74,19 @@ const SIZES = {
         playsinline
       />
     ) : (
-      <Image
+      <Picture
         class="cover"
+        formats={['avif', 'webp']}
         src={image}
         alt={alt}
-        widths={[480, 720, 1080, image.width]}
-        sizes={SIZES[size]}
-        loading={eager ? 'eager' : 'lazy'}
+        width={CROP.width}
+        height={CROP.height}
+        sizes={CROP.sizes}
+        fit="cover"
+        position={focus}
         style={`object-position: ${focus}`}
+        quality={QUALITY}
+        priority={eager}
       />
     )
   }
@@ -242,7 +266,7 @@ const SIZES = {
     '(hover: hover) and (prefers-reduced-motion: no-preference)',
   )
 
-  for (const tile of document.querySelectorAll<HTMLElement>('[data-tilt]')) {
+  function watch(tile: HTMLElement, signal: AbortSignal) {
     // The tile's box, measured while it lies flat. Measuring a tilted tile
     // would feed the tilt back into itself and make it shake.
     let box: DOMRect | null = null
@@ -261,15 +285,19 @@ const SIZES = {
       tile.classList.add('tilting')
     }
 
-    tile.addEventListener('pointerenter', () => {
-      if (tiltable.matches) box = tile.getBoundingClientRect()
-    })
+    tile.addEventListener(
+      'pointerenter',
+      () => {
+        if (tiltable.matches) box = tile.getBoundingClientRect()
+      },
+      { signal },
+    )
     tile.addEventListener('pointermove', (event) => {
       if (!box) return
       pointer = { x: event.clientX, y: event.clientY }
       // One update per frame, however many pointer events arrive in it.
       frame ||= requestAnimationFrame(apply)
-    })
+    }, { signal })
     tile.addEventListener('pointerleave', () => {
       cancelAnimationFrame(frame)
       frame = 0
@@ -277,7 +305,7 @@ const SIZES = {
       tile.classList.remove('tilting')
       tile.style.removeProperty('--tilt-x')
       tile.style.removeProperty('--tilt-y')
-    })
+    }, { signal })
     // Scrolling moves the tile under a resting pointer: measure again, flat.
     addEventListener(
       'scroll',
@@ -291,7 +319,21 @@ const SIZES = {
           tile.offsetHeight,
         )
       },
-      { passive: true },
+      { passive: true, signal },
     )
   }
+
+  // The script runs once, but the client router swaps in new tiles on every
+  // navigation: wire up the ones on the page now and again after each swap,
+  // dropping the listeners of the page before.
+  let page: AbortController | undefined
+  function init() {
+    page?.abort()
+    page = new AbortController()
+    for (const tile of document.querySelectorAll<HTMLElement>('[data-tilt]')) {
+      watch(tile, page.signal)
+    }
+  }
+  init()
+  document.addEventListener('astro:page-load', init)
 </script>

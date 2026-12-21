@@ -1,0 +1,93 @@
+---
+/** An evening sky behind its parent: a lavender glow that slowly rises and
+ * fades in the bottom right, and a few faint stars that twinkle above it.
+ * CSS only, animating nothing but opacity. Decoration only. The parent needs
+ * `position: relative` and should clip (`overflow: hidden`). */
+
+/** Each star: left and top in percent, size in pixels, and how long one
+ * twinkle takes, in seconds. Kept to the upper right, clear of the text. */
+const STARS: [number, number, number, number][] = [
+  [48, 34, 2, 5.2],
+  [55, 18, 3, 6.8],
+  [61, 41, 2, 4.4],
+  [66, 26, 2, 7.1],
+  [72, 12, 3, 5.6],
+  [76, 37, 2, 6.2],
+  [81, 22, 2, 4.8],
+  [86, 46, 3, 7.4],
+  [89, 9, 2, 5.9],
+  [93, 30, 2, 4.6],
+  [69, 53, 2, 6.5],
+  [58, 7, 2, 5.4],
+]
+---
+
+<div class="dusk" aria-hidden="true">
+  {
+    STARS.map(([left, top, size, period], i) => (
+      <i
+        class:list={{ low: top > 30 }}
+        style={`left: ${left}%; top: ${top}%; --size: ${size}px; --period: ${period}s; --delay: ${-((i * 1.7) % period).toFixed(1)}s`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .dusk {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* The glow. Only its opacity changes, which the compositor handles. */
+  .dusk::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      130% 100% at 100% 100%,
+      var(--lavender),
+      transparent 65%
+    );
+    opacity: 0.75;
+  }
+  i {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--slate);
+    opacity: 0.35;
+  }
+  /* On phones the tile is short and the headline reaches up into the sky. */
+  @media (max-width: 40rem) {
+    .low {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dusk::before {
+      animation: glow 12s ease-in-out infinite alternate;
+    }
+    i {
+      animation: twinkle var(--period) ease-in-out var(--delay) infinite;
+    }
+  }
+  @keyframes glow {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.08;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+</style>
