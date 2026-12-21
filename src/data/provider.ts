@@ -7,7 +7,7 @@ export const PROVIDER = {
   city: 'Bayreuth',
   country: { en: 'Germany', de: 'Deutschland' },
   email: 'flori@beyondthevibe.dev',
-  /** The personal site with the blog; the header and footer link it. */
+  /** The personal site with the blog. */
   url: 'https://flori.dev',
 } as const
 

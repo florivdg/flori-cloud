@@ -51,7 +51,9 @@ const absolute = (href: string) => new URL(href, Astro.site).href
           flori<span class="dot">.</span><span class="tld">cloud</span>
         </a>
         <nav>
-          <a class="nav-link" href={PROVIDER.url} target="_blank" rel="noopener" data-roll="1">{t.aboutLink}</a>
+          <a class="nav-link" href={`${pageHref(locale, 'home')}#about`} data-roll="1">
+            {t.aboutLink}
+          </a>
           <ul class="locales" aria-label={t.language}>
             {
               LOCALES.map((l) => (
@@ -78,7 +80,9 @@ const absolute = (href: string) => new URL(href, Astro.site).href
         <nav aria-label={t.legalKicker}>
           <a href={pageHref(locale, 'imprint')} data-roll="4">{t.imprint}</a>
           <a href={pageHref(locale, 'privacy')} data-roll="4">{t.privacy}</a>
-          <a href={PROVIDER.url}>{new URL(PROVIDER.url).hostname}</a>
+          <a href={PROVIDER.url} target="_blank" rel="noopener">
+            {new URL(PROVIDER.url).hostname}
+          </a>
         </nav>
       </footer>
     </div>
@@ -132,6 +136,9 @@ const absolute = (href: string) => new URL(href, Astro.site).href
     pointer-events: none;
   }
   @media (prefers-reduced-motion: no-preference) {
+    :root:has(#about:target) {
+      scroll-behavior: smooth;
+    }
     [data-locale-switch] [data-roll] {
       view-transition-class: roll;
     }
