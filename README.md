@@ -1,43 +1,18 @@
-# Astro Starter Kit: Minimal
+# [flori.cloud](https://flori.cloud)
+
+Things I build after hours.
+
+I’m Florian van der Galiën. I built this site with Astro to share Beyond The Vibe, kontura, and Kibo in [English](https://flori.cloud) and [German](https://flori.cloud/de/).
+
+## Run locally
+
+Requires Bun and Node.js 22.23.4 or newer.
 
 ```sh
-bun create astro@latest -- --template minimal
+bun install
+bun run dev --background
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open [localhost:4321](http://localhost:4321). Run `bun run build` to generate the static site in `dist/`.
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Cloudflare Workers automatically deploys pushes to `main`.
