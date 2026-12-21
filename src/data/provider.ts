@@ -11,9 +11,11 @@ export const PROVIDER = {
   url: 'https://flori.dev',
 } as const
 
-/** Who serves this site. The privacy policy names it as the processor of the
- * server logs, so fill this in before going live. */
+/** The hosting provider's principal office, as listed in Cloudflare's terms. */
 export const HOSTING = {
-  name: '[HOSTING PROVIDER]',
-  location: { en: '[COUNTRY]', de: '[LAND]' },
+  name: 'Cloudflare, Inc.',
+  location: {
+    en: '101 Townsend Street, San Francisco, CA 94107, United States',
+    de: '101 Townsend Street, San Francisco, CA 94107, USA',
+  },
 } as const
