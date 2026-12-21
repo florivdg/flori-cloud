@@ -37,11 +37,11 @@ const step = size === 'tall' ? 2 : 3
   </Fragment>
   <Fragment slot="sticker">
     {
-      project.id === 'beyond-the-vibe' && typeof Logo !== 'function' && (
+      project.id === 'beyond-the-vibe' && typeof Logo === 'function' && (
         <svg class="sticker" viewBox="-25 -2 540 540" aria-hidden="true" fill="#fff6e8">
           <rect x="-24" y="11" width="525" height="525" rx="165" />
           <circle cx="429" cy="84" r="84" />
-          <image href={Logo.src} width="512" height="512" />
+          <Logo width={512} height={512} />
         </svg>
       )
     }
@@ -69,10 +69,7 @@ const step = size === 'tall' ? 2 : 3
       )
     }
     <h2>{project.name}</h2>
-    <span class="hint" aria-hidden="true">+</span>
-    <button type="button" data-disclosure aria-label={project.name} aria-expanded="false">
-      <span aria-hidden="true">+</span>
-    </button>
+    <button type="button" data-disclosure aria-label={project.name} aria-expanded="false"></button>
   </div>
 </Tile>
 
@@ -105,34 +102,20 @@ const step = size === 'tall' ? 2 : 3
     font-weight: 700;
     letter-spacing: -0.03em;
   }
-  .hint {
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
   [data-disclosure] {
     display: none;
   }
-  @media (hover: none) {
-    .hint {
-      display: none;
-    }
-  }
   @media (hover: none) and (scripting: enabled) {
     [data-disclosure] {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
+      display: block;
       position: absolute;
       inset: 0;
       width: 100%;
+      height: 100%;
       background: transparent;
       color: inherit;
       border: 0;
       padding: 0;
-      font: 600 1.25rem var(--font-body);
-    }
-    [aria-expanded='true'] span {
-      transform: rotate(45deg);
     }
   }
   .kind {

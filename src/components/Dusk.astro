@@ -1,33 +1,36 @@
 ---
-/** An evening sky behind its parent: a lavender glow that slowly rises and
- * fades in the bottom right, and a few faint stars that twinkle above it.
- * CSS only, animating nothing but opacity. Decoration only. The parent needs
- * `position: relative` and should clip (`overflow: hidden`). */
+/** The glow fills the card. The stars fill the space between its two lines
+ * of text, even when the byline wraps. */
 
-/** Each star: left and top in percent, size in pixels, and how long one
- * twinkle takes, in seconds. Kept to the upper right, clear of the text. */
+/** Left and top in percent, size in pixels, twinkle period in seconds. */
 const STARS: [number, number, number, number][] = [
-  [48, 34, 2, 5.2],
-  [55, 18, 3, 6.8],
-  [61, 41, 2, 4.4],
-  [66, 26, 2, 7.1],
-  [72, 12, 3, 5.6],
-  [76, 37, 2, 6.2],
-  [81, 22, 2, 4.8],
-  [86, 46, 3, 7.4],
-  [89, 9, 2, 5.9],
-  [93, 30, 2, 4.6],
-  [69, 53, 2, 6.5],
-  [58, 7, 2, 5.4],
+  [32, 8, 3, 5.4],
+  [18, 25, 4, 6.8],
+  [30, 79, 3, 4.4],
+  [41, 46, 3, 7.1],
+  [51, 10, 4, 5.6],
+  [58, 69, 3, 6.2],
+  [67, 24, 3, 4.8],
+  [79, 47, 4, 7.4],
+  [89, 15, 3, 5.9],
+  [98, 70, 3, 4.6],
+  [75, 86, 3, 6.5],
+  [3, 54, 3, 5.2],
 ]
 ---
 
+<div class="glow" aria-hidden="true"></div>
 <div class="dusk" aria-hidden="true">
   {
     STARS.map(([left, top, size, period], i) => (
       <i
-        class:list={{ low: top > 30 }}
-        style={`left: ${left}%; top: ${top}%; --size: ${size}px; --period: ${period}s; --delay: ${-((i * 1.7) % period).toFixed(1)}s`}
+        style={{
+          left: `${left}%`,
+          top: `${top}%`,
+          '--size': `${size}px`,
+          '--period': `${period}s`,
+          '--delay': `${-((i * 1.7) % period).toFixed(1)}s`,
+        }}
       />
     ))
   }
@@ -35,15 +38,16 @@ const STARS: [number, number, number, number][] = [
 
 <style>
   .dusk {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    flex: 1 0 1.25rem;
+    container-type: size;
     pointer-events: none;
   }
   /* The glow. Only its opacity changes, which the compositor handles. */
-  .dusk::before {
-    content: '';
+  .glow {
     position: absolute;
     inset: 0;
+    pointer-events: none;
     background: radial-gradient(
       130% 100% at 100% 100%,
       var(--lavender),
@@ -57,16 +61,16 @@ const STARS: [number, number, number, number][] = [
     height: var(--size);
     border-radius: 50%;
     background: var(--slate);
-    opacity: 0.35;
+    opacity: 0.45;
   }
-  /* On phones the tile is short and the headline reaches up into the sky. */
-  @media (max-width: 40rem) {
-    .low {
+  /* Keep the narrow strip between the text sparse on stacked cards. */
+  @container (max-height: 6rem) {
+    i:nth-child(odd) {
       display: none;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .dusk::before {
+    .glow {
       animation: glow 12s ease-in-out infinite alternate;
     }
     i {
@@ -84,10 +88,10 @@ const STARS: [number, number, number, number][] = [
   @keyframes twinkle {
     0%,
     100% {
-      opacity: 0.08;
+      opacity: 0.18;
     }
     50% {
-      opacity: 0.55;
+      opacity: 0.68;
     }
   }
 </style>
