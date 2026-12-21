@@ -32,35 +32,32 @@ const {
   as: Root = 'article',
 } = Astro.props
 
-/** What to ask Astro for, per size: the tile's own shape at the largest size
- * it is ever drawn (a tile is widest just before its row wraps), and how wide
- * it is drawn at each viewport. Astro crops the image to that shape around
- * `focus` and builds the srcset up to twice that width. A source too small
- * for a step is left uncropped there, so the CSS keeps the same `focus`. */
-
-/** Tuned for AVIF, which nearly every browser gets: at 50 it is a quarter
- * smaller than WebP at 70, the setting this replaced. */
-const QUALITY = 50
+/** Keep the tall crop within the course frame's native 1125px height.
+ * Wider candidates would just add pixels that object-fit crops away. */
 const CROP = {
   tall: {
-    width: 856,
-    height: 1070,
+    width: 900,
+    height: 1125,
+    widths: [640, 768, 900],
+    quality: 80,
     sizes: '(min-width: 57rem) 34rem, 100vw',
   },
   wide: {
     width: 776,
     height: 582,
+    quality: 50,
     sizes: '(min-width: 68rem) 29rem, (min-width: 52rem) 50vw, 100vw',
   },
   side: {
     width: 1032,
     height: 1032,
+    quality: 50,
     sizes: '(min-width: 68rem) 18rem, 100vw',
   },
 }[size]
 ---
 
-<Root class:list={['tile', `tone-${tone}`, `size-${size}`, { poster: !image }]} data-tilt>
+<Root class:list={['tile', `tone-${tone}`, `size-${size}`]} data-tilt>
   {
     !image ? (
       <div class="cover"><slot name="cover" /></div>
@@ -82,17 +79,15 @@ const CROP = {
         formats={['avif', 'webp']}
         src={image}
         alt={alt}
-        width={CROP.width}
-        height={CROP.height}
-        sizes={CROP.sizes}
+        {...CROP}
         fit="cover"
         position={focus}
         style={`object-position: ${focus}`}
-        quality={QUALITY}
         priority={eager}
       />
     )
   }
+  <slot name="sticker" />
   <div class="sheen" aria-hidden="true"></div>
   <div class="bar">
     <slot />
@@ -163,11 +158,12 @@ const CROP = {
   }
   .size-tall,
   .size-wide {
+    --tile-ratio: 4 / 5;
     flex: 1 1 23.75rem;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: var(--tile-ratio);
   }
   .size-wide {
-    aspect-ratio: 4 / 3;
+    --tile-ratio: 4 / 3;
   }
   .size-side {
     flex: 0.55 1 15rem;
@@ -247,30 +243,33 @@ const CROP = {
     }
     /* Leave the artwork visible until the title is tapped. Let the bar
        grow the tile if the translated details need more room. */
-    .poster {
+    article.tile {
       display: grid;
       overflow: clip;
       aspect-ratio: auto;
       align-items: end;
     }
-    .poster::before {
+    article.tile::before {
       content: '';
       grid-area: 1 / 1;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: var(--tile-ratio);
     }
-    .poster .bar {
+    article.tile .bar {
       grid-area: 1 / 1;
       position: relative;
       inset: auto;
       margin: 0.75rem;
     }
-    .poster:has([aria-expanded='false']) .more {
-      display: none;
-    }
-    .poster:hover .cover,
-    .poster:focus-within .cover {
+    article.tile:hover .cover,
+    article.tile:focus-within .cover {
       transform: none;
+    }
+  }
+  /* Start collapsed before the first paint. Without scripting, keep the links visible. */
+  @media (hover: none) and (scripting: enabled) {
+    article.tile:has([aria-expanded='false']) .more {
+      display: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -300,8 +299,6 @@ const CROP = {
   function watch(tile: HTMLElement, signal: AbortSignal) {
     const toggle = tile.querySelector<HTMLButtonElement>('[data-disclosure]')
     if (toggle) {
-      toggle.hidden = false
-      toggle.setAttribute('aria-expanded', 'false')
       toggle.addEventListener('click', () => {
         const open = toggle.getAttribute('aria-expanded') === 'true'
         toggle.setAttribute('aria-expanded', String(!open))

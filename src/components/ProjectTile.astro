@@ -35,6 +35,17 @@ const step = size === 'tall' ? 2 : 3
   <Fragment slot="cover">
     {'poster' in project && <ProjectPoster poster={project.poster} />}
   </Fragment>
+  <Fragment slot="sticker">
+    {
+      project.id === 'beyond-the-vibe' && typeof Logo !== 'function' && (
+        <svg class="sticker" viewBox="-25 -2 540 540" aria-hidden="true" fill="#fff6e8">
+          <rect x="-24" y="11" width="525" height="525" rx="165" />
+          <circle cx="429" cy="84" r="84" />
+          <image href={Logo.src} width="512" height="512" />
+        </svg>
+      )
+    }
+  </Fragment>
   <div slot="more">
     <p class="kind" data-roll={step}>
       {project.kind[locale]}
@@ -59,17 +70,20 @@ const step = size === 'tall' ? 2 : 3
     }
     <h2>{project.name}</h2>
     <span class="hint" aria-hidden="true">+</span>
-    {
-      'poster' in project && (
-        <button type="button" data-disclosure aria-label={project.name} hidden>
-          <span aria-hidden="true">+</span>
-        </button>
-      )
-    }
+    <button type="button" data-disclosure aria-label={project.name} aria-expanded="false">
+      <span aria-hidden="true">+</span>
+    </button>
   </div>
 </Tile>
 
 <style>
+  .sticker {
+    position: absolute;
+    width: 19%;
+    top: 5%;
+    right: 6%;
+    transform: rotate(10deg);
+  }
   .title {
     position: relative;
     display: flex;
@@ -102,7 +116,9 @@ const step = size === 'tall' ? 2 : 3
     .hint {
       display: none;
     }
-    [data-disclosure]:not([hidden]) {
+  }
+  @media (hover: none) and (scripting: enabled) {
+    [data-disclosure] {
       display: flex;
       align-items: center;
       justify-content: flex-end;

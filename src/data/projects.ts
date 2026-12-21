@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro'
 import type { SvgComponent } from 'astro/types'
 import type { Localized } from '../i18n/ui'
-import beyondTheVibe from '../assets/projects/beyond-the-vibe.jpg'
+import beyondTheVibe from '../assets/projects/beyond-the-vibe-v3.jpg'
 import beyondTheVibeLogo from '../assets/projects/beyond-the-vibe-logo.png'
 import konturaLogo from '../assets/projects/kontura-logo.png'
 import kiboLogo from '../assets/projects/kibo-logo.svg'
