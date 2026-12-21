@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets'
+import { domainOf, type Project } from '../data/projects'
+import type { Locale } from '../i18n/ui'
+import Tile from './Tile.astro'
+
+interface Props {
+  project: Project
+  locale: Locale
+  size: 'tall' | 'wide'
+  eager?: boolean
+}
+
+const { project, locale, size, eager } = Astro.props
+---
+
+<Tile
+  tone={project.tone}
+  image={project.image}
+  alt={project.imageAlt[locale]}
+  focus={project.focus}
+  video={project.video}
+  eager={eager}
+  size={size}
+>
+  <div slot="more">
+    <p class="kind">{project.kind[locale]}</p>
+    <p class="description">{project.description[locale]}</p>
+    <a class="link" href={project.url}>{domainOf(project.url)} ↗</a>
+  </div>
+  <div class="title">
+    <Image src={project.logo} alt="" width={44} height={44} />
+    <h2>{project.name}</h2>
+    <span class="hint" aria-hidden="true">+</span>
+  </div>
+</Tile>
+
+<style>
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .title img {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+  }
+  h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .hint {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  @media (hover: none) {
+    .hint {
+      display: none;
+    }
+  }
+  .kind {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .description {
+    margin: 0.375rem 0 0;
+    line-height: 1.5;
+  }
+  .link {
+    display: inline-block;
+    padding: 0.75rem 0 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+</style>

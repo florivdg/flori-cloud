@@ -1,0 +1,207 @@
+---
+import { Font } from 'astro:assets'
+import { PROVIDER } from '../data/provider'
+import { LOCALES, UI, pageHref, type Locale, type Page } from '../i18n/ui'
+
+interface Props {
+  locale: Locale
+  page: Page
+  /** Page title; the home page has none and shows the site name alone. */
+  title?: string
+  description?: string
+}
+
+const { locale, page, title, description } = Astro.props
+const t = UI[locale]
+const SITE_NAME = 'flori.cloud'
+const absolute = (href: string) => new URL(href, Astro.site).href
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#17313E" />
+    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+    <meta name="description" content={description ?? t.siteDescription} />
+    <link rel="canonical" href={absolute(pageHref(locale, page))} />
+    {
+      LOCALES.map((l) => (
+        <link rel="alternate" hreflang={l} href={absolute(pageHref(l, page))} />
+      ))
+    }
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <a class="wordmark" href={pageHref(locale, 'home')} aria-label={SITE_NAME}>
+          flori<span class="dot"></span><span class="tld">cloud</span>
+        </a>
+        <nav>
+          <a class="nav-link" href={PROVIDER.url} target="_blank" rel="noopener">{t.aboutLink}</a>
+          <ul class="locales" aria-label={t.language}>
+            {
+              LOCALES.map((l) => (
+                <li>
+                  <a
+                    href={pageHref(l, page)}
+                    hreflang={l}
+                    lang={l}
+                    aria-current={l === locale ? 'true' : undefined}
+                  >
+                    {l.toUpperCase()}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main><slot /></main>
+
+      <footer>
+        <span>© {new Date().getFullYear()} {PROVIDER.name}</span>
+        <nav>
+          <a href={pageHref(locale, 'imprint')}>{t.imprint}</a>
+          <a href={pageHref(locale, 'privacy')}>{t.privacy}</a>
+          <a href={PROVIDER.url}>{new URL(PROVIDER.url).hostname}</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --raven: #17313e;
+    --slate: #415e72;
+    --lavender: #c5b0cd;
+    --taupe: #d2c1b6;
+    --peach: #f3e2d4;
+    --line: rgb(243 226 212 / 0.3);
+    --radius-tile: 2rem;
+    --gap: 1rem;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--raven);
+    color: var(--peach);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+  }
+  a:hover {
+    opacity: 0.7;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+</style>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    max-width: 80.5rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+  main {
+    flex: 1;
+  }
+  header,
+  footer,
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  header,
+  footer {
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  header {
+    padding: 0.5rem 0.25rem 1rem;
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  /* The full stop of the domain, drawn as the logo's dot. */
+  .wordmark .dot {
+    display: inline-block;
+    width: 0.24em;
+    height: 0.24em;
+    margin: 0 0.05em;
+    border-radius: 50%;
+    background: var(--lavender);
+  }
+  .wordmark .tld {
+    color: var(--lavender);
+    font-weight: 300;
+  }
+  header nav {
+    gap: 0.5rem;
+  }
+  .nav-link {
+    padding: 0.75rem 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .locales {
+    display: flex;
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    list-style: none;
+  }
+  .locales a {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.375rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .locales a[aria-current] {
+    background: var(--peach);
+    color: var(--raven);
+  }
+  footer {
+    padding: 1.5rem 0.25rem 0.5rem;
+    color: var(--taupe);
+    font-size: 0.875rem;
+  }
+  footer nav {
+    gap: 0.25rem 1.5rem;
+  }
+  footer a,
+  footer span {
+    padding: 0.75rem 0;
+  }
+</style>

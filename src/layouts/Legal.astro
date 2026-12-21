@@ -1,0 +1,83 @@
+---
+import type { LegalPage } from '../data/legal'
+import { UI, type Locale, type Page } from '../i18n/ui'
+import Base from './Base.astro'
+
+interface Props {
+  locale: Locale
+  page: Page
+  content: LegalPage
+}
+
+const { locale, page, content } = Astro.props
+---
+
+<Base
+  locale={locale}
+  page={page}
+  title={content.title}
+  description={content.description}
+>
+  <article>
+    <p class="kicker">{UI[locale].legalKicker}</p>
+    <h1>{content.title}</h1>
+    {content.intro && <p>{content.intro}</p>}
+    {
+      content.sections.map((section) => (
+        <section>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((lines) => (
+            <p>
+              {lines.map((line, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {line}
+                </>
+              ))}
+            </p>
+          ))}
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  article {
+    max-width: 42rem;
+    padding: 2.5rem;
+    border-radius: var(--radius-tile);
+    background: var(--peach);
+    color: var(--raven);
+    line-height: 1.6;
+  }
+  .kicker {
+    margin: 0;
+    color: var(--slate);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    margin: 0.5rem 0 1.5rem;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1;
+  }
+  h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.375rem;
+  }
+  p {
+    margin: 0 0 0.75rem;
+  }
+  @media (max-width: 30rem) {
+    article {
+      padding: 1.5rem;
+    }
+  }
+</style>

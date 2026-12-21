@@ -1,0 +1,13 @@
+---
+import type { InferGetStaticPropsType } from 'astro'
+import { PRIVACY } from '../../data/legal'
+import { localePaths } from '../../i18n/ui'
+import Legal from '../../layouts/Legal.astro'
+
+export const getStaticPaths = localePaths
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { locale } = Astro.props
+---
+
+<Legal locale={locale} page="privacy" content={PRIVACY[locale]} />
