@@ -1,0 +1,73 @@
+---
+import KiboLogo from '../assets/projects/kibo-logo.svg'
+import konturaLogo from '../assets/projects/kontura-logo.png'
+import type { StickerPoster } from '../data/projects'
+import { toLocale } from '../i18n/ui'
+
+interface Props {
+  poster: StickerPoster
+}
+
+const { poster } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const [first, second] = poster.lines[locale]
+const kibo = poster.design === 'kibo'
+---
+
+<div class:list={['poster', { kibo }]}>
+  <svg viewBox="0 0 600 306" role="img" aria-label={`${first} ${second}`}>
+    <g data-roll="3" class:list={{ compact: locale === 'de' }}>
+      <text x="42" y="146">{first}</text>
+      <text x="42" y={locale === 'de' ? 226 : 247}>{second}</text>
+      <path
+        d={kibo ? 'M55 279Q194 259 350 272' : 'M51 279Q156 260 288 271'}
+        fill="none"
+        stroke={kibo ? '#b16349' : '#655680'}
+        stroke-width="7"
+        stroke-linecap="round"
+        transform={locale === 'de' ? `translate(0 -20) scale(${kibo ? 1.15 : 1.35} 1)` : undefined}
+      />
+    </g>
+    {
+      kibo ? (
+        <g transform="rotate(10 495 100)" fill="#fff6e8">
+          <path
+            d="M456 48h78q13 0 13 13v56l-35 35h-56q-13 0-13-13V61q0-13 13-13Z"
+            stroke="#fff6e8"
+            stroke-width="17"
+            stroke-linejoin="round"
+          />
+          <KiboLogo x="426" y="31" width="138" height="138" aria-hidden="true" />
+        </g>
+      ) : (
+        <g transform="rotate(-12 495 100)">
+          <rect x="428" y="33" width="134" height="134" rx="34" fill="#fff6e8" />
+          <image href={konturaLogo.src} x="434" y="39" width="122" height="122" />
+        </g>
+      )
+    }
+  </svg>
+</div>
+
+<style>
+  .poster {
+    height: 100%;
+    background: #b7b7d4;
+  }
+  .kibo {
+    background: #ddc6ae;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100% - 5.25rem);
+    fill: var(--raven);
+    font: 700 111px var(--font-display);
+    letter-spacing: -6px;
+  }
+  .compact {
+    font-size: 72px;
+    letter-spacing: -3px;
+  }
+</style>

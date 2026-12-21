@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets'
 import { domainOf, type Project } from '../data/projects'
 import { toLocale } from '../i18n/ui'
+import ProjectPoster from './ProjectPoster.astro'
 import Tile from './Tile.astro'
 
 interface Props {
@@ -13,19 +14,27 @@ interface Props {
 const { project, size, eager } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const Logo = project.logo
+const media = 'poster' in project
+  ? {}
+  : {
+      image: project.image,
+      alt: project.imageAlt[locale],
+      focus: project.focus,
+      video: project.video,
+    }
 /** Place in the language switch's text roll; see Base.astro. */
 const step = size === 'tall' ? 2 : 3
 ---
 
 <Tile
   tone={project.tone}
-  image={project.image}
-  alt={project.imageAlt[locale]}
-  focus={project.focus}
-  video={project.video}
+  {...media}
   eager={eager}
   size={size}
 >
+  <Fragment slot="cover">
+    {'poster' in project && <ProjectPoster poster={project.poster} />}
+  </Fragment>
   <div slot="more">
     <p class="kind" data-roll={step}>
       {project.kind[locale]}
@@ -50,11 +59,19 @@ const step = size === 'tall' ? 2 : 3
     }
     <h2>{project.name}</h2>
     <span class="hint" aria-hidden="true">+</span>
+    {
+      'poster' in project && (
+        <button type="button" data-disclosure aria-label={project.name} hidden>
+          <span aria-hidden="true">+</span>
+        </button>
+      )
+    }
   </div>
 </Tile>
 
 <style>
   .title {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -78,9 +95,28 @@ const step = size === 'tall' ? 2 : 3
     font-size: 1.25rem;
     font-weight: 600;
   }
+  [data-disclosure] {
+    display: none;
+  }
   @media (hover: none) {
     .hint {
       display: none;
+    }
+    [data-disclosure]:not([hidden]) {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      background: transparent;
+      color: inherit;
+      border: 0;
+      padding: 0;
+      font: 600 1.25rem var(--font-body);
+    }
+    [aria-expanded='true'] span {
+      transform: rotate(45deg);
     }
   }
   .kind {

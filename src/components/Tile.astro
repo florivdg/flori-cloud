@@ -5,8 +5,9 @@ import type { Tone } from '../data/projects'
 
 interface Props {
   tone: Tone
-  image: ImageMetadata
-  alt: string
+  /** Omit the photo when the caller provides artwork in the cover slot. */
+  image?: ImageMetadata
+  alt?: string
   /** Which part of the image the crop keeps, e.g. `left top`. */
   focus?: string
   /** A looping mood clip; `image` becomes its poster. */
@@ -23,7 +24,7 @@ interface Props {
 const {
   tone,
   image,
-  alt,
+  alt = '',
   focus = 'center',
   video,
   eager = false,
@@ -59,9 +60,11 @@ const CROP = {
 }[size]
 ---
 
-<Root class:list={['tile', `tone-${tone}`, `size-${size}`]} data-tilt>
+<Root class:list={['tile', `tone-${tone}`, `size-${size}`, { poster: !image }]} data-tilt>
   {
-    video ? (
+    !image ? (
+      <div class="cover"><slot name="cover" /></div>
+    ) : video ? (
       <video
         class="cover"
         src={video}
@@ -92,9 +95,8 @@ const CROP = {
   }
   <div class="sheen" aria-hidden="true"></div>
   <div class="bar">
-    {/* Above the base row, so the row stays put when this opens. */}
-    <div class="more"><slot name="more" /></div>
     <slot />
+    <div class="more"><slot name="more" /></div>
   </div>
 </Root>
 
@@ -205,6 +207,9 @@ const CROP = {
   }
 
   .bar {
+    /* Put details above the title, but after its toggle in tab order. */
+    display: flex;
+    flex-direction: column-reverse;
     position: absolute;
     inset: auto 0.75rem 0.75rem;
     border-radius: 1.375rem;
@@ -213,8 +218,7 @@ const CROP = {
     z-index: 1;
   }
 
-  /* Details open on hover and on keyboard focus. Devices without hover show
-     them from the start: there is nothing to hover with. */
+  /* Details open on hover and on keyboard focus. */
   .more {
     display: grid;
     grid-template-rows: 0fr;
@@ -240,6 +244,33 @@ const CROP = {
     .more {
       grid-template-rows: 1fr;
       opacity: 1;
+    }
+    /* Leave the artwork visible until the title is tapped. Let the bar
+       grow the tile if the translated details need more room. */
+    .poster {
+      display: grid;
+      overflow: clip;
+      aspect-ratio: auto;
+      align-items: end;
+    }
+    .poster::before {
+      content: '';
+      grid-area: 1 / 1;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+    }
+    .poster .bar {
+      grid-area: 1 / 1;
+      position: relative;
+      inset: auto;
+      margin: 0.75rem;
+    }
+    .poster:has([aria-expanded='false']) .more {
+      display: none;
+    }
+    .poster:hover .cover,
+    .poster:focus-within .cover {
+      transform: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -267,6 +298,16 @@ const CROP = {
   )
 
   function watch(tile: HTMLElement, signal: AbortSignal) {
+    const toggle = tile.querySelector<HTMLButtonElement>('[data-disclosure]')
+    if (toggle) {
+      toggle.hidden = false
+      toggle.setAttribute('aria-expanded', 'false')
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true'
+        toggle.setAttribute('aria-expanded', String(!open))
+      }, { signal })
+    }
+
     // The tile's box, measured while it lies flat. Measuring a tilted tile
     // would feed the tilt back into itself and make it shake.
     let box: DOMRect | null = null
