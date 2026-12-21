@@ -1,0 +1,369 @@
+---
+import { Image, Picture } from 'astro:assets'
+import ProjectPoster from '../../../components/ProjectPoster.astro'
+import { DETAILS } from '../../../data/project-details'
+import { PROJECTS, domainOf, type Project, type Tone } from '../../../data/projects'
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  UI,
+  pageHref,
+  projectPage,
+  toLocale,
+} from '../../../i18n/ui'
+import Base from '../../../layouts/Base.astro'
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((locale) =>
+    PROJECTS.map((project) => ({
+      params: {
+        locale: locale === DEFAULT_LOCALE ? undefined : locale,
+        id: project.id,
+      },
+      props: { project },
+    })),
+  )
+}
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = UI[locale]
+const detail = DETAILS[project.id]
+const Logo = project.logo
+
+/** The one colour a project's page adds to the dark page and the peach tile.
+ * For the two sticker posters it is the poster's own background, so the
+ * artwork and the gallery below it are the same sheet of paper. */
+const ACCENT: Record<Tone, string> = {
+  lavender: 'var(--lavender)',
+  slate: '#b7b7d4',
+  taupe: '#ddc6ae',
+  peach: 'var(--peach)',
+}
+
+/** The artwork's shape, taken from the poster's drawing. */
+const HERO = { width: 1500, height: 765 }
+/** Every screenshot gets the same 16:10 crop, from the top of its page. */
+const SHOT = { width: 1280, height: 800, widths: [480, 800, 1280] }
+---
+
+<Base
+  page={projectPage(project.id)}
+  title={`${project.name} — ${project.kind[locale]}`}
+  description={project.description[locale]}
+>
+  <a class="back" href={pageHref(locale, 'home')} data-roll="1">← {t.allProjects}</a>
+
+  <div class="bento" style={`--accent: ${ACCENT[project.tone]}`}>
+    <div class="tile art project-card" style={`view-transition-name: project-${project.id}`}>
+      {
+        'poster' in project ? (
+          <ProjectPoster poster={project.poster} />
+        ) : (
+          <Picture
+            formats={['avif', 'webp']}
+            src={project.image}
+            alt={project.imageAlt[locale]}
+            {...HERO}
+            widths={[640, 1000, 1500]}
+            sizes="(min-width: 68rem) 52rem, 100vw"
+            quality={70}
+            fit="cover"
+            position={project.focus ?? 'center'}
+            priority
+          />
+        )
+      }
+    </div>
+
+    <header class="tile intro">
+      <div>
+        <div class="name">
+          {
+            typeof Logo === 'function' ? (
+              <Logo class="logo" width={44} height={44} role={null} aria-label={null} aria-hidden="true" />
+            ) : (
+              <Image class="logo" src={Logo} alt="" width={44} height={44} layout="fixed" />
+            )
+          }
+          <h1>{project.name}</h1>
+        </div>
+        <p class="kind" data-roll="2">{project.kind[locale]}</p>
+        <div class="text" data-roll="2">
+          {detail.intro[locale].map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+      <p class="links">
+        <a href={project.url}>{domainOf(project.url)} ↗</a>
+        {
+          detail.repo && (
+            <a href={detail.repo} data-roll="2">
+              {t.sourceCode} ↗
+            </a>
+          )
+        }
+      </p>
+    </header>
+
+    {/* One sheet, three columns, one way of setting a row. */}
+    <div class="tile sheet">
+      <section>
+        <h2>{t.stack}</h2>
+        <dl>
+          {
+            detail.stack.map((group) => (
+              <div>
+                <dt data-roll="3">{group.label[locale]}</dt>
+                <dd>{group.items.join(' · ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+      <section data-roll="3">
+        <h2>{t.facts}</h2>
+        <dl>
+          {
+            detail.facts.map((fact) => (
+              <div>
+                <dt>{fact.label[locale]}</dt>
+                <dd>{fact.value[locale]}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+      <section data-roll="3">
+        <h2>{t.underTheHood}</h2>
+        <ul>
+          {detail.notes[locale].map((note) => <li>{note}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    <section class="tile gallery">
+      <h2>{t.screenshots}</h2>
+      <div class="shots">
+        {
+          detail.shots.map((shot) => (
+            <figure>
+              <a
+                href={shot.image.src}
+                target="_blank"
+                rel="noopener"
+                aria-label={shot.caption[locale]}
+                data-astro-prefetch="false"
+              >
+                <Picture
+                  formats={['avif', 'webp']}
+                  src={shot.image}
+                  alt=""
+                  {...SHOT}
+                  sizes="(min-width: 83rem) 24rem, (min-width: 52rem) 30vw, 100vw"
+                  quality={80}
+                  fit="cover"
+                  position="top"
+                />
+              </a>
+              <figcaption data-roll="4">{shot.caption[locale]}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .back {
+    display: inline-block;
+    padding: 0.25rem 0.25rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .tile {
+    overflow: hidden;
+    min-width: 0;
+    border-radius: var(--radius-tile);
+  }
+  /* The label above every block of the page. */
+  h2,
+  .kind {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* The artwork of the home page's tile, by itself. */
+  .art {
+    grid-column: span 4;
+    aspect-ratio: 600 / 306;
+    background: var(--accent);
+  }
+  .art :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* On the home page the poster leaves room for the tile's bar. Here it has
+     the tile to itself. */
+  .art :global(svg) {
+    max-height: none;
+  }
+
+  .intro {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.75rem;
+    background: var(--peach);
+    color: var(--raven);
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .logo {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .kind {
+    margin-top: 0.875rem;
+    color: var(--slate);
+  }
+  .text p {
+    margin: 0.75rem 0 0;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+  }
+  .links a {
+    padding-block: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .sheet {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 2.5rem;
+    padding: 1.75rem;
+    background: rgb(243 226 212 / 0.07);
+  }
+  .sheet h2 {
+    margin-bottom: 0.25rem;
+    color: var(--accent);
+  }
+  dl,
+  dd,
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+  ul {
+    list-style: none;
+  }
+  .sheet dl > div,
+  .sheet li {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .sheet dl > div:last-child,
+  .sheet li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .sheet dt {
+    color: var(--taupe);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* The screenshots bring their own colours: set them into the project's,
+     like prints on a mat. */
+  .gallery {
+    grid-column: 1 / -1;
+    padding: 1.75rem;
+    background: var(--accent);
+    color: var(--raven);
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  figure {
+    margin: 0;
+  }
+  figure a {
+    display: block;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    box-shadow: 0 0.75rem 1.5rem -0.75rem rgb(23 49 62 / 0.5);
+  }
+  figure :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    padding: 0.75rem 0.25rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 68rem) {
+    .art,
+    .intro {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 52rem) {
+    .sheet,
+    .shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .intro,
+    .sheet,
+    .gallery {
+      padding: 1.5rem;
+    }
+  }
+</style>
