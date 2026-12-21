@@ -72,6 +72,23 @@ const ogLocales = { en: 'en_US', de: 'de_DE' }
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-body" preload />
+    {/* Plausible follows ClientRouter via the History API after the initial pageview. */}
+    {
+      import.meta.env.PROD && (
+        <Fragment>
+          <script is:inline async src="https://plausible.flori.cloud/js/pa-7rMx3RsIyNl7f2LB2flCH.js"></script>
+          <script is:inline>
+            window.plausible = window.plausible || function () {
+              (plausible.q = plausible.q || []).push(arguments)
+            }
+            plausible.init = plausible.init || function (options) {
+              plausible.o = options || {}
+            }
+            plausible.init()
+          </script>
+        </Fragment>
+      )
+    }
     {/* Pages change without a full reload, with a short cross-fade. */}
     <ClientRouter />
   </head>

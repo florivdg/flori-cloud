@@ -43,6 +43,11 @@ const locale = toLocale(Astro.currentLocale)
               ))}
             </p>
           ))}
+            {section.link && (
+              <a href={section.link.href} target="_blank" rel="noopener noreferrer">
+                {section.link.label} ↗
+              </a>
+            )}
         </section>
       ))
     }
