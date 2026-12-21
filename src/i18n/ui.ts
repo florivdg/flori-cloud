@@ -41,6 +41,7 @@ export const UI = {
     letterProjects:
       'How do you get a lost mitten back to the right family at daycare? How much of an invoice can you trust an AI agent to draft? Sometimes a question turns into an app. Sometimes it turns into a whole video course.',
     letterLink: 'Read my blog on flori.dev',
+    socials: 'Social profiles',
     aboutText:
       'Curious who builds all this? My blog and everything about me live somewhere else.',
     portraitAlt: 'Florian van der Galiën',
@@ -62,6 +63,7 @@ export const UI = {
     letterProjects:
       'Wie finden verlorene Handschuhe in der Kita wieder zu ihren Besitzern? Was kann ich einem KI-Agenten beim Schreiben einer Rechnung überlassen? Manchmal wird aus so einer Frage eine App. Manchmal ein ganzer Videokurs.',
     letterLink: 'Weiterlesen auf flori.dev',
+    socials: 'Soziale Netzwerke',
     aboutText:
       'Neugierig, wer das alles baut? Mein Blog und alles über mich liegen woanders.',
     portraitAlt: 'Florian van der Galiën',

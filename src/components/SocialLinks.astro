@@ -1,0 +1,52 @@
+---
+// Local SVGs from Simple Icons (https://simpleicons.org).
+import Threads from '../assets/socials/threads.svg'
+import Bluesky from '../assets/socials/bluesky.svg'
+import Instagram from '../assets/socials/instagram.svg'
+import YouTube from '../assets/socials/youtube.svg'
+
+interface Props {
+  label: string
+}
+
+const profiles = [
+  { name: 'Threads', icon: Threads, href: 'https://www.threads.com/@beyondthevibe.dev' },
+  { name: 'Bluesky', icon: Bluesky, href: 'https://bsky.app/profile/flori.dev' },
+  { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/beyondthevibe.dev/' },
+  { name: 'YouTube', icon: YouTube, href: 'https://www.youtube.com/@beyondthevibedotdev' },
+]
+---
+
+<nav aria-label={Astro.props.label}>
+  {
+    profiles.map(({ name, icon: Icon, href }) => (
+      <a href={href} aria-label={name} title={name} target="_blank" rel="me noopener">
+        <Icon width={24} height={24} aria-hidden="true" />
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  a:hover,
+  a:focus-visible {
+    background: var(--peach);
+    color: var(--raven);
+    outline-color: var(--peach);
+    opacity: 1;
+  }
+</style>
