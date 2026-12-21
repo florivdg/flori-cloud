@@ -60,8 +60,8 @@ export const DETAILS: Record<string, ProjectDetail> = {
       {
         label: LABEL.status,
         value: {
-          en: 'Modules 1 and 2 are out, module 3 follows in early 2027',
-          de: 'Modul 1 und 2 sind erschienen, Modul 3 folgt Anfang 2027',
+          en: 'Modules 1 and 2 are out',
+          de: 'Modul 1 und 2 sind erschienen',
         },
       },
       {
@@ -71,8 +71,8 @@ export const DETAILS: Record<string, ProjectDetail> = {
       {
         label: { en: 'Lessons', de: 'Lektionen' },
         value: {
-          en: '16 of 24 published, just under 3 hours',
-          de: '16 von 24 veröffentlicht, knapp 3 Stunden',
+          en: '16 of 24 published',
+          de: '16 von 24 veröffentlicht',
         },
       },
       { label: LABEL.language, value: { en: 'English', de: 'Englisch' } },
@@ -137,7 +137,7 @@ export const DETAILS: Record<string, ProjectDetail> = {
     facts: [
       {
         label: LABEL.status,
-        value: { en: 'Public beta, free for now', de: 'Offene Beta, derzeit kostenlos' },
+        value: { en: 'Free public beta', de: 'Kostenlose offene Beta' },
       },
       {
         label: { en: 'Started', de: 'Begonnen' },
@@ -220,8 +220,8 @@ export const DETAILS: Record<string, ProjectDetail> = {
       {
         label: { en: 'Hosted', de: 'Gehostet' },
         value: {
-          en: '€79 a year for up to 3 daycares, 30 days free to try',
-          de: '79 € im Jahr für bis zu 3 Kitas, 30 Tage kostenlos testen',
+          en: '€79 a year, 30 days free',
+          de: '79 € im Jahr, 30 Tage gratis',
         },
       },
     ],
